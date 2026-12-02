@@ -1,0 +1,4 @@
+# Datos de Prosody: cuentas de usuario y mensajes pendientes
+prosody/data/
+# Clave privada del certificado
+prosody/etc/prosody/certs/*.key
