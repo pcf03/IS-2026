@@ -21,8 +21,8 @@ class MiBot(ClientXMPP):
         self.add_event_handler("chatstate_composing", self.callback_escribiendo)
         self.add_event_handler("chatstate_paused", self.callback_pausa)
         self.add_event_handler("chatstate_inactive", self.callback_inactivo)
-        self.ocupados = set()                                   # apunta quién está en "No disponible"
-        self.add_event_handler("presence_dnd", self.al_ocuparse)        # dnd = "No disponible"
+        self.ocupados = set()                                   # apunta quién está en "No molestar"
+        self.add_event_handler("presence_dnd", self.al_ocuparse)        # dnd = "No molestar"
         self.add_event_handler("presence_available", self.al_volver)    # available = "Disponible"
 
     async def callback_para_session_start(self, evento):
@@ -41,20 +41,20 @@ class MiBot(ClientXMPP):
             msg["type"] = "chat"
             msg["chat_state"] = "active"            # para que Pidgin siga mandando chatstates
 
-            if texto.startswith("=") and "%" in texto:       # "=2%3": toca comparar, no calcular
+            if texto.startswith("=") and "%" in texto:       # "=12%4": toca mirar si es múltiplo
                 try:
-                    a, b = texto[1:].split("%")              # parte "2%3" en "2" y "3"
-                    n1 = float(a)                            # primer número
-                    n2 = float(b)                            # segundo número
-                    if n1 > n2:
-                        msg["body"] = f"el mayor es {a.strip()}"
-                    elif n2 > n1:
-                        msg["body"] = f"el mayor es {b.strip()}"
-                    else:
-                        msg["body"] = "los números son iguales"
-                except ValueError:                           # si no son dos números
-                    msg["body"] = "Escríbelo así: =2%3"
-            elif texto.startswith("="):                      # la calculadora de siempre              # modo calculadora: "=2**10"
+                    a, b = texto[1:].split("%")              # quita el "=" y parte en "12" y "4"
+                    n1 = int(a)                              # primer número (entero)
+                    n2 = int(b)                              # segundo número (entero)
+                    if n2 == 0:                              # no se puede dividir entre cero
+                        msg["body"] = "No se puede dividir entre 0"
+                    elif n1 % n2 == 0:                       # resto 0 significa que es múltiplo
+                        msg["body"] = f"{n1} es múltiplo de {n2}"
+                    else:                                    # si sobra algo, no lo es
+                        msg["body"] = f"{n1} no es múltiplo de {n2}"
+                except ValueError:                           # si no llegan dos enteros
+                    msg["body"] = "Escríbelo así: =12%4"
+            elif texto.startswith("="):                      # calculadora para el resto de "=..."
                 expresion = texto[1:]               # quitamos el "=" y nos quedamos con "2**10"
                 try:
                     # eval ejecuta la cadena como una expresión de Python.
@@ -85,15 +85,15 @@ class MiBot(ClientXMPP):
 
     async def al_ocuparse(self, presencia):
         quien = presencia["from"].bare                  # usuario sin el recurso
-        if quien == "test@ingserv016":             # ahora el bot vigila a paula, no a test
+        if quien == "test@ingserv016":                  # solo vigilamos a test
             self.ocupados.add(quien)                    # recordamos que está ocupado
-            self.send_message(mto=quien, mbody="Veo que estás ocupado", mtype="chat")
+            self.send_message(mto=quien, mbody="De acuerdo, no te molesto", mtype="chat")
 
     async def al_volver(self, presencia):
         quien = presencia["from"].bare
         if quien in self.ocupados:                      # solo si antes estaba ocupado
             self.ocupados.remove(quien)                 # lo borramos de la lista
-            self.send_message(mto=quien, mbody="Bienvenido de nuevo", mtype="chat")
+            self.send_message(mto=quien, mbody="Ya puedo escribirte", mtype="chat")
 
 # --- Programa principal ---
 if __name__ == "__main__":
