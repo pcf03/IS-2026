@@ -41,7 +41,20 @@ class MiBot(ClientXMPP):
             msg["type"] = "chat"
             msg["chat_state"] = "active"            # para que Pidgin siga mandando chatstates
 
-            if texto.startswith("="):               # modo calculadora: "=2**10"
+            if texto.startswith("=") and "%" in texto:       # "=2%3": toca comparar, no calcular
+                try:
+                    a, b = texto[1:].split("%")              # parte "2%3" en "2" y "3"
+                    n1 = float(a)                            # primer número
+                    n2 = float(b)                            # segundo número
+                    if n1 > n2:
+                        msg["body"] = f"el mayor es {a.strip()}"
+                    elif n2 > n1:
+                        msg["body"] = f"el mayor es {b.strip()}"
+                    else:
+                        msg["body"] = "los números son iguales"
+                except ValueError:                           # si no son dos números
+                    msg["body"] = "Escríbelo así: =2%3"
+            elif texto.startswith("="):                      # la calculadora de siempre              # modo calculadora: "=2**10"
                 expresion = texto[1:]               # quitamos el "=" y nos quedamos con "2**10"
                 try:
                     # eval ejecuta la cadena como una expresión de Python.
