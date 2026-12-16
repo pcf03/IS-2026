@@ -21,6 +21,9 @@ class MiBot(ClientXMPP):
         self.add_event_handler("chatstate_composing", self.callback_escribiendo)
         self.add_event_handler("chatstate_paused", self.callback_pausa)
         self.add_event_handler("chatstate_inactive", self.callback_inactivo)
+        self.ocupados = set()                                   # apunta quién está en "No disponible"
+        self.add_event_handler("presence_dnd", self.al_ocuparse)        # dnd = "No disponible"
+        self.add_event_handler("presence_available", self.al_volver)    # available = "Disponible"
 
     async def callback_para_session_start(self, evento):
         self.send_presence()      # avisa de que el bot está online
@@ -67,6 +70,17 @@ class MiBot(ClientXMPP):
     async def callback_inactivo(self, evento):
         print(f"{evento['from'].bare} está inactivo")
 
+    async def al_ocuparse(self, presencia):
+        quien = presencia["from"].bare                  # usuario sin el recurso
+        if quien == "test@ingserv016":             # ahora el bot vigila a paula, no a test
+            self.ocupados.add(quien)                    # recordamos que está ocupado
+            self.send_message(mto=quien, mbody="Veo que estás ocupado", mtype="chat")
+
+    async def al_volver(self, presencia):
+        quien = presencia["from"].bare
+        if quien in self.ocupados:                      # solo si antes estaba ocupado
+            self.ocupados.remove(quien)                 # lo borramos de la lista
+            self.send_message(mto=quien, mbody="Bienvenido de nuevo", mtype="chat")
 
 # --- Programa principal ---
 if __name__ == "__main__":
