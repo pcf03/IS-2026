@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<smil title="">
+	<body>
+		<switch>
+			<video height="360" src="output_p.mp4" width="640">
+				<param name="videoBitrate" value="116337" valuetype="data"></param>
+				<param name="audioBitrate" value="48596" valuetype="data"></param>
+			</video>
+			<video height="360" src="output_q.mp4" width="640">
+				<param name="videoBitrate" value="292441" valuetype="data"></param>
+				<param name="audioBitrate" value="48596" valuetype="data"></param>
+			</video>
+			<video height="360" src="output_r.mp4" width="640">
+				<param name="videoBitrate" value="669750" valuetype="data"></param>
+				<param name="audioBitrate" value="48596" valuetype="data"></param>
+			</video>
+		</switch>
+	</body>
+</smil>
